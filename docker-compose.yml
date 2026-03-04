@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: novametrics-postgres
+    environment:
+      POSTGRES_DB: novametrics
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - novametrics_pg:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    container_name: novametrics-backend
+    env_file:
+      - ./backend/.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+
+volumes:
+  novametrics_pg:
